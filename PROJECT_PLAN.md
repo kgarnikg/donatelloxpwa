@@ -613,8 +613,9 @@ width/height) не учла флаг поворота (-90°) в метадан�
 - [ ] ⚠️ Применить 0095 в Supabase SQL Editor
 - [ ] Оставшиеся клипы дня: жим гири одной рукой, Face Pull, Reverse Pec Deck
   (бесплатный безлимит Higgsfield до 07.12)
-- [ ] Перенести mp4 с CDN Higgsfield в своё хранилище (сейчас ссылки прямо
-  на d8j0ntlcm91z4.cloudfront.net)
+- [x] Своё хранилище: Cloudflare R2 (аккаунт Donatellex@gmail.com, бесплатный
+  тариф: 10 ГБ, трафик бесплатный), бакет donatellex-videos, публичный домен
+  video.donatellex.com. Файлы — <slug>.mp4 (~0,6–1 МБ на клип)
 - Подробности и media_id фото — в доке проекта claude/exercise-clips.md
 
 **Фаза 28.25 — Боевая среда vPOS Америабанка** (21.10)
