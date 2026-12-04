@@ -437,6 +437,7 @@ Telegram-бот поддержки, ручная коррекция програ
 | `0092_privacy_account.sql` | Фаза 28.20: health_consent_at, delete_my_account() |
 | `0093_error_log.sql` | Фаза 28.22: журнал ошибок app_errors, log_client_error, admin_error_groups, purge_app_errors |
 | `0094_superadmin_roles.sql` | Фаза 28.24: роли админов меняет только суперадмин, свою роль — никто |
+| `0095_exercise_clips_pilot.sql` | Фаза 28.26: video_url пилотных AI-клипов техники (Arnold Press, махи, шраги) |
 
 ## 8. Важная находка: остатки старого черновика схемы в базе
 
@@ -598,6 +599,23 @@ width/height) не учла флаг поворота (-90°) в метадан�
 видео теперь с версией в query-строке (`?v=2`) — при каждой следующей
 замене файла с тем же именем нужно вручную увеличивать версию, иначе
 кеш у части посетителей не обновится сразу.
+
+**Фаза 28.26 — AI-клипы техники упражнений (пилот)** (04.12)
+- [x] Клипы генерируются в Higgsfield (Seedance 2.5, omni_reference, 5 с,
+  720p, 9:16, без звука) по 10 фото Владимира (Donatellex): серая футболка,
+  оливковые штаны без логотипов, тёмный зал с лаймовыми акцентами. Пилот —
+  день «Плечи + пресс», недели 17–18, «Мужчины · Набор мышц · Зал»:
+  Arnold Press, махи через стороны, шраги. Гар и Donatellex одобрили
+- [x] WorkoutPlayerPage: прямой mp4 крутится по кругу как GIF
+  (autoPlay loop muted playsInline, высота до 75vh — под вертикальные клипы)
+- [x] Миграция 0095 — video_url для arnold-press, mahi-cherez-storony,
+  суперсета «Махи 15 + Face Pull 20» (пока только махи), shragi
+- [ ] ⚠️ Применить 0095 в Supabase SQL Editor
+- [ ] Оставшиеся клипы дня: жим гири одной рукой, Face Pull, Reverse Pec Deck
+  (бесплатный безлимит Higgsfield до 07.12)
+- [ ] Перенести mp4 с CDN Higgsfield в своё хранилище (сейчас ссылки прямо
+  на d8j0ntlcm91z4.cloudfront.net)
+- Подробности и media_id фото — в доке проекта claude/exercise-clips.md
 
 **Фаза 28.25 — Боевая среда vPOS Америабанка** (21.10)
 - [x] Банк прислал боевой доступ (адрес https://services.ameriabank.am/VPOS/,

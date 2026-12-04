@@ -838,7 +838,17 @@ export default function WorkoutPlayerPage() {
                       />
                     </div>
                   ) : (
-                    <video src={activeVideo.videoUrl} controls autoPlay className="w-full" />
+                    // Прямой mp4 — это короткий клип техники (в т.ч. AI-клипы Donatellex,
+                    // вертикальные 9:16): крутим по кругу как GIF, без звука —
+                    // muted + playsInline обязательны для автозапуска на iOS.
+                    <video
+                      src={activeVideo.videoUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="mx-auto max-h-[75vh] w-full object-contain"
+                    />
                   )}
                 </div>
               </div>
