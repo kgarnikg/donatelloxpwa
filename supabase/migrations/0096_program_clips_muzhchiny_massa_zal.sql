@@ -26,6 +26,16 @@ update public.exercises set video_url = 'https://video.donatellex.com/leg-press.
 update public.exercises set video_url = 'https://video.donatellex.com/romanian-deadlift.mp4' where slug in ('rumynskaya-tyaga', 'rumynskaya-tyaga-so-shtangoy', 'rumynskaya-tyaga-negativ-3-sek');
 update public.exercises set video_url = 'https://video.donatellex.com/lying-leg-curl.mp4' where slug in ('sgibanie-nog-lezha', 'sgibanie-nog-lezha-negativy-5-sek', 'sgibanie-nog-lezha-pauza-2-sek-vverhu', 'sgibanie-nog-lezha-negativy-5-sek-na-posl-podhode', 'sgibanie-nog', 'sgibanie-nog-uderzhanie-20-sek-na-posl-podhode');
 update public.exercises set video_url = 'https://video.donatellex.com/machine-chest-press.mp4' where slug in ('zhim-v-hammer-strength', 'zhim-v-hammer-sidya-drop-set-na-poslednem-podhode', 'zhim-v-hammer-strength-drop-set-10-30-10', 'zhim-v-hammer-snizu-vverh', 'zhim-v-hammer-drop-set-10-10-10', 'zhim-v-hammer-troynoy-drop-set-10-30-10-30-10', 'zhim-v-trenazhere');
+update public.exercises set video_url = 'https://video.donatellex.com/z-press.mp4' where slug in ('z-press');
+update public.exercises set video_url = 'https://video.donatellex.com/chest-supported-dumbbell-row.mp4' where slug in ('chest-supported-row', 'chest-supported-row-ganteli-na-naklonnoy', 'tyaga-ganteley-na-naklonnoy-skame');
+update public.exercises set video_url = 'https://video.donatellex.com/preacher-curl.mp4' where slug in ('skamya-skotta', 'sgibaniya-na-skame-skotta', 'sgibanie-ruk-na-skame-skotta');
+update public.exercises set video_url = 'https://video.donatellex.com/dumbbell-hammer-curl.mp4' where slug in ('molotkovye-sgibaniya', 'molotki', 'molotki-stoya', 'molotki-s-gantelyami');
+update public.exercises set video_url = 'https://video.donatellex.com/hack-squat.mp4' where slug in ('hak-prised', 'hack-squat', 'gakk-prised');
+update public.exercises set video_url = 'https://video.donatellex.com/overhead-carry.mp4' where slug in ('farmer-carry-nad-golovoy', 'overhead-carry', 'overhead-carry-perenos-2-ganteley-nad-golovoy', 'finisher-perenos-dvuh-gir-nad-golovoy');
+update public.exercises set video_url = 'https://video.donatellex.com/pec-deck.mp4' where slug in ('pec-deck', 'pec-deck-babochka', 'svedenie-ruk-v-pec-deck', 'pec-deck-drop-set-na-posl-podhode');
+update public.exercises set video_url = 'https://video.donatellex.com/close-grip-push-ups.mp4' where slug in ('otzhimaniya-uzkim-hvatom', 'uzkie-otzhimaniya', 'finisher-otzhimaniya-uzkim-hvatom');
+update public.exercises set video_url = 'https://video.donatellex.com/ez-skull-crusher.mp4' where slug in ('frantsuzskiy-zhim-ez-grifom', 'frantsuzskiy-zhim-ez-grifom-lezha', 'frantsuzskiy-zhim-ez', 'frantsuzskiy-zhim-ez-grif', 'frantsuzskiy-zhim-ez-posl-3-povt-medlenno-5-sek');
+update public.exercises set video_url = 'https://video.donatellex.com/push-press.mp4' where slug in ('push-press');
 
--- Клипов: 21, упражнений: 103
+-- Клипов: 31, упражнений: 134
 select count(*) as with_video from public.exercises where video_url like 'https://video.donatellex.com/%';
