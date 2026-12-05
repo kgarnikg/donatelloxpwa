@@ -36,6 +36,8 @@ update public.exercises set video_url = 'https://video.donatellex.com/pec-deck.m
 update public.exercises set video_url = 'https://video.donatellex.com/close-grip-push-ups.mp4' where slug in ('otzhimaniya-uzkim-hvatom', 'uzkie-otzhimaniya', 'finisher-otzhimaniya-uzkim-hvatom');
 update public.exercises set video_url = 'https://video.donatellex.com/ez-skull-crusher.mp4' where slug in ('frantsuzskiy-zhim-ez-grifom', 'frantsuzskiy-zhim-ez-grifom-lezha', 'frantsuzskiy-zhim-ez', 'frantsuzskiy-zhim-ez-grif', 'frantsuzskiy-zhim-ez-posl-3-povt-medlenno-5-sek');
 update public.exercises set video_url = 'https://video.donatellex.com/push-press.mp4' where slug in ('push-press');
+update public.exercises set video_url = 'https://video.donatellex.com/face-pull.mp4' where slug in ('face-pull', 'face-pull-obratnym-hvatom');
+update public.exercises set video_url = 'https://video.donatellex.com/nordic-curl.mp4' where slug in ('nordic-curl', 'nordic-curl-oblegchennyy');
 
--- Клипов: 31, упражнений: 134
+-- Клипов: 33, упражнений: 138
 select count(*) as with_video from public.exercises where video_url like 'https://video.donatellex.com/%';
