@@ -38,6 +38,19 @@ update public.exercises set video_url = 'https://video.donatellex.com/ez-skull-c
 update public.exercises set video_url = 'https://video.donatellex.com/push-press.mp4' where slug in ('push-press');
 update public.exercises set video_url = 'https://video.donatellex.com/face-pull.mp4' where slug in ('face-pull', 'face-pull-obratnym-hvatom');
 update public.exercises set video_url = 'https://video.donatellex.com/nordic-curl.mp4' where slug in ('nordic-curl', 'nordic-curl-oblegchennyy');
+update public.exercises set video_url = 'https://video.donatellex.com/dumbbell-bench-press.mp4' where slug in ('zhim-ganteley-na-gorizontalnoy-skame', 'zhim-ganteley-tyazhelyy', 'zhim-ganteley-gorizontalno', 'zhim-ganteley-lezha', 'zhim-ganteley');
+update public.exercises set video_url = 'https://video.donatellex.com/cable-crossover-high-to-low.mp4' where slug in ('svedeniya-ruk-v-krossovere-sverhu-vniz', 'krossover', 'krossover-pauza-2-sek', 'krossover-s-pauzoy-3-sek', 'krossover-posl-5-povt-medlenno', 'krossover-posl-5-povt-uderzhanie-2-sek', 'fst-7-finisher-krossover-7-10-12-otdyh-30-sek');
+update public.exercises set video_url = 'https://video.donatellex.com/overhead-rope-extension.mp4' where slug in ('razgibanie-ruk-nad-golovoy-s-kanatom', 'razgibanie-ruk-s-kanatom-nad-golovoy', 'razgibanie-ruk-nad-golovoy');
+update public.exercises set video_url = 'https://video.donatellex.com/trx-row.mp4' where slug in ('trx-row', 'finisher-trx-row', 'finisher-trx-row-100-povtoreniy', 'finisher-trx-row-100-povtoreniy-lyuboe-kol-vo-podhodov');
+update public.exercises set video_url = 'https://video.donatellex.com/rope-hammer-curl.mp4' where slug in ('kanatnye-molotki', 'molotki-s-kanatom');
+update public.exercises set video_url = 'https://video.donatellex.com/walking-lunges.mp4' where slug in ('walking-lunges', 'vypady-hodboy', 'finisher-walking-lunges-100-shagov');
+update public.exercises set video_url = 'https://video.donatellex.com/dips.mp4' where slug in ('otzhimaniya-na-brusyah');
+update public.exercises set video_url = 'https://video.donatellex.com/wide-grip-lat-pulldown.mp4' where slug in ('tyaga-verhnego-bloka-shirokim-hvatom', 'tyaga-verhnego-bloka-shirokim-hvatom-pauza-2-sek-vnizu', 'tyaga-verhnim-blokom-shirokim-hvatom-pauza-2-sek');
+update public.exercises set video_url = 'https://video.donatellex.com/back-squat.mp4' where slug in ('prisedaniya-so-shtangoy', 'prisedaniya-so-shtangoy-80-85', 'prisedaniya-so-shtangoy-85', 'prisedaniya-so-shtangoy-tyazhelyy-rabochiy-ves-na-posl-podhode');
+update public.exercises set video_url = 'https://video.donatellex.com/seated-calf-raise.mp4' where slug in ('ikry-sidya', 'podemy-na-noski-sidya');
+update public.exercises set video_url = 'https://video.donatellex.com/seated-dumbbell-press.mp4' where slug in ('zhim-ganteley-sidya');
+update public.exercises set video_url = 'https://video.donatellex.com/single-arm-cable-row.mp4' where slug in ('tyaga-bloka-odnoy-rukoy');
+update public.exercises set video_url = 'https://video.donatellex.com/barbell-bent-over-row.mp4' where slug in ('tyaga-shtangi-v-naklone');
 
--- Клипов: 33, упражнений: 138
+-- Клипов: 46, упражнений: 175
 select count(*) as with_video from public.exercises where video_url like 'https://video.donatellex.com/%';
