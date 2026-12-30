@@ -1,6 +1,7 @@
 import { ArrowRight, PlayCircle, ChevronDown, Check, X, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { useRegion } from "@/context/RegionContext";
 import { getRegionAmounts, formatAmount } from "@/lib/regionPricing";
 import { supabase } from "@/lib/supabase";
@@ -241,64 +242,39 @@ export function Hero() {
 
 // Видео-приветствие тренера (2 мин, со звуком и вшитыми русскими субтитрами).
 // Файл сжат из исходника 4K → 1080p (~26 МБ) и лежит в public/video.
-// preload="none" — до нажатия грузится только постер (~100 КБ), так что
-// на скорость первого экрана видео не влияет. При замене файла с тем же
-// именем увеличить ?v= (см. комментарий у фонового видео выше).
+// В hero — только карточка-обложка (постер ~100 КБ, сам ролик не грузится),
+// по нажатию ролик открывается во всплывающем окне поверх страницы: там он
+// крупный, со звуком, и его можно закрыть в любой момент (крестик, клик мимо
+// видео, Esc). При закрытии ролик выгружается — не играет фоном при скролле.
+// При замене файла с тем же именем увеличить ?v= (см. фоновое видео выше).
 const WELCOME_VIDEO_URL = "/video/welcome.mp4?v=1";
 const WELCOME_POSTER_URL = "/video/welcome-poster.jpg?v=1";
 
 function WelcomeVideo({ backgroundVideoRef }: { backgroundVideoRef: RefObject<HTMLVideoElement | null> }) {
   const { t } = useTranslation();
-  const videoRef = useRef<HTMLVideoElement>(null);
-  // started — видео хоть раз запускали: дальше показываем родные контролы
-  // браузера (пауза, перемотка, громкость, полный экран) вместо своей кнопки.
-  const [started, setStarted] = useState(false);
-
-  function play() {
-    const video = videoRef.current;
-    if (!video) return;
-    setStarted(true);
-    video.play().catch(() => {
-      // Браузер не дал запустить (редко) — контролы уже видны, пусть нажмут сами.
-    });
-  }
-
-  // Фон замирает, пока идёт приветствие, и продолжает после паузы/конца.
-  function pauseBackground() {
-    backgroundVideoRef.current?.pause();
-  }
-  function resumeBackground() {
-    backgroundVideoRef.current?.play().catch(() => {});
-  }
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
 
   return (
-    <div className="group relative aspect-video w-full max-w-md animate-fade-in overflow-hidden rounded-2xl bg-ink-900 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)] ring-1 ring-white/10 transition duration-300 hover:ring-volt-400/40 sm:max-w-lg lg:max-w-[680px] xl:max-w-[820px]">
-      <video
-        ref={videoRef}
-        className="h-full w-full object-cover"
-        src={WELCOME_VIDEO_URL}
-        poster={WELCOME_POSTER_URL}
-        preload="none"
-        playsInline
-        controls={started}
-        onPlay={pauseBackground}
-        onPause={resumeBackground}
-        onEnded={() => {
-          resumeBackground();
-          setStarted(false);
-        }}
-      />
-
-      {!started && (
-        <button
-          type="button"
-          onClick={play}
-          aria-label={t("hero.welcome.play")}
-          className="absolute inset-0 flex items-end justify-start bg-gradient-to-t from-ink-950/60 via-transparent to-transparent p-3 text-left sm:p-4"
-        >
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={t("hero.welcome.play")}
+        aria-haspopup="dialog"
+        className="group relative block aspect-video w-full max-w-md animate-fade-in overflow-hidden rounded-2xl bg-ink-900 text-left shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)] ring-1 ring-white/10 transition duration-300 hover:ring-volt-400/40 sm:max-w-lg lg:max-w-[680px] xl:max-w-[820px]"
+      >
+        <img
+          src={WELCOME_POSTER_URL}
+          alt=""
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+          loading="eager"
+          decoding="async"
+        />
+        <span className="absolute inset-0 flex items-end justify-start bg-gradient-to-t from-ink-950/60 via-transparent to-transparent p-3 sm:p-4">
           {/* Кнопка в нижнем левом углу, а не по центру — не закрывает лицо
               и титр с именем на постере. Кликабельна вся карточка. */}
-          <span className="flex items-center gap-2.5 rounded-full bg-ink-950/75 py-1 pl-1 pr-3.5 backdrop-blur sm:gap-3 sm:py-1.5 sm:pl-1.5 sm:pr-4 transition duration-200 group-hover:bg-ink-950/90">
+          <span className="flex items-center gap-2.5 rounded-full bg-ink-950/75 py-1 pl-1 pr-3.5 backdrop-blur transition duration-200 group-hover:bg-ink-950/90 sm:gap-3 sm:py-1.5 sm:pl-1.5 sm:pr-4">
             <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-volt-400 text-ink-950 shadow-[0_0_28px_rgba(168,224,0,0.5)] transition-transform duration-200 group-hover:scale-110 sm:h-12 sm:w-12">
               <span className="absolute inset-0 animate-ping rounded-full bg-volt-400/40 [animation-duration:2.4s]" />
               <Play size={18} className="relative ml-0.5 fill-current sm:size-6" />
@@ -308,9 +284,89 @@ function WelcomeVideo({ backgroundVideoRef }: { backgroundVideoRef: RefObject<HT
               <span className="text-xs text-neutral-400">2:00</span>
             </span>
           </span>
-        </button>
-      )}
-    </div>
+        </span>
+      </button>
+
+      {open && <WelcomeVideoModal backgroundVideoRef={backgroundVideoRef} onClose={close} />}
+    </>
+  );
+}
+
+function WelcomeVideoModal({
+  backgroundVideoRef,
+  onClose,
+}: {
+  backgroundVideoRef: RefObject<HTMLVideoElement | null>;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    // Запуск со звуком сразу после нажатия. Если браузер всё же не дал
+    // (бывает на iOS) — видны контролы, достаточно нажать ▶ в плеере.
+    videoRef.current?.play().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    // Пока окно открыто: страница под ним не скроллится, фоновое видео hero
+    // на паузе (лишняя нагрузка и отвлекает), Esc закрывает окно.
+    const background = backgroundVideoRef.current;
+    background?.pause();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+      background?.play().catch(() => {});
+    };
+  }, [backgroundVideoRef, onClose]);
+
+  // Портал в <body>: карточка в hero анимируется через transform, а внутри
+  // такого блока position: fixed считается от него, а не от окна.
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("hero.welcome.label")}
+      className="fixed inset-0 z-[70] flex animate-fade-in items-center justify-center bg-black/90 p-3 backdrop-blur-sm sm:p-6"
+      onClick={onClose}
+    >
+      <button
+        ref={closeRef}
+        type="button"
+        onClick={onClose}
+        aria-label={t("common.close")}
+        className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-ink-800/90 text-neutral-100 ring-1 ring-white/10 transition hover:bg-ink-700 hover:text-volt-400 sm:right-6 sm:top-6"
+      >
+        <X size={22} />
+      </button>
+      {/* Ширина — по экрану, но не выше 85% высоты окна (16:9), чтобы ролик
+          целиком помещался и на ноутбуке, и на телефоне в любой ориентации. */}
+      <div
+        className="w-full overflow-hidden rounded-xl bg-black shadow-2xl ring-1 ring-white/10"
+        style={{ maxWidth: "min(1280px, calc(85dvh * 16 / 9))" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <video
+          ref={videoRef}
+          className="aspect-video w-full bg-black"
+          src={WELCOME_VIDEO_URL}
+          poster={WELCOME_POSTER_URL}
+          controls
+          playsInline
+          preload="auto"
+          onEnded={onClose}
+        />
+      </div>
+    </div>,
+    document.body,
   );
 }
 
