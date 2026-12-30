@@ -25,7 +25,11 @@
       "freeWeek": "First week free — no card required"
     },
     "titleBefore": "Progress starts with",
-    "titleHighlight": "DonatelleX Power System"
+    "titleHighlight": "DonatelleX Power System",
+    "welcome": {
+      "play": "Watch the welcome video",
+      "label": "Meet your coach"
+    }
   },
   "modules": {
     "eyebrow": "Features",

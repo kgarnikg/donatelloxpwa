@@ -25,7 +25,11 @@
       "freeWeek": "पहला हफ़्ता मुफ़्त — कार्ड की ज़रूरत नहीं"
     },
     "titleBefore": "प्रगति शुरू होती है",
-    "titleHighlight": "DonatelleX Power System"
+    "titleHighlight": "DonatelleX Power System",
+    "welcome": {
+      "play": "स्वागत वीडियो देखें",
+      "label": "अपने कोच से मिलें"
+    }
   },
   "modules": {
     "eyebrow": "सुविधाएं",

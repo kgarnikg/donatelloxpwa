@@ -1,6 +1,6 @@
-import { ArrowRight, PlayCircle, ChevronDown, Check, X } from "lucide-react";
+import { ArrowRight, PlayCircle, ChevronDown, Check, X, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useRegion } from "@/context/RegionContext";
 import { getRegionAmounts, formatAmount } from "@/lib/regionPricing";
 import { supabase } from "@/lib/supabase";
@@ -27,6 +27,10 @@ export function Hero() {
   // копия могла бы показываться ещё долго, несмотря на новый деплой.
   // При следующей замене видео под тем же именем — увеличить версию.
   const [backgroundVideoUrl, setBackgroundVideoUrl] = useState<string>("/video/hero-video.mp4?v=5");
+  // Фон ставим на паузу, пока смотрят видео-приветствие (см. WelcomeVideo):
+  // два одновременно декодируемых ролика — лишняя нагрузка на телефонах,
+  // и движущийся фон за карточкой отвлекает.
+  const backgroundVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     async function loadHeroSettings() {
@@ -82,6 +86,7 @@ export function Hero() {
   return (
     <section id="top" className="relative flex min-h-dvh flex-col justify-between overflow-hidden pt-16 lg:justify-center">
       <video
+        ref={backgroundVideoRef}
         className="absolute inset-0 h-full w-full object-cover"
         src={backgroundVideoUrl}
         autoPlay
@@ -102,9 +107,13 @@ export function Hero() {
           На десктопе (lg+) "contents" снимается (lg:flex lg:flex-col) — тогда
           это снова один общий центрированный блок, как было изначально; секция
           на lg получает justify-center вместо between. */}
-      <div className="contents lg:flex lg:flex-col lg:items-start">
+      {/* На lg+ — сетка в две колонки: слева текст (заголовок сверху, кнопки
+          снизу), справа видео-приветствие на высоту обоих блоков. На мобильном
+          сетка не действует ("contents"), и видео встаёт между заголовком и
+          кнопкой обычным flex-ребёнком секции. */}
+      <div className="contents lg:grid lg:w-full lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] lg:items-center lg:gap-x-10 lg:pr-16 xl:gap-x-14 xl:pr-24">
         {/* Верхний блок: эйброу + заголовок */}
-        <div className="section-container relative mt-10 flex flex-col items-center text-center sm:mt-14 lg:mx-0 lg:mt-0 lg:max-w-xl lg:items-start lg:pl-16 lg:text-left xl:max-w-2xl xl:pl-24">
+        <div className="section-container relative mt-10 flex flex-col items-center text-center sm:mt-14 lg:col-start-1 lg:row-start-1 lg:mx-0 lg:mt-0 lg:max-w-xl lg:items-start lg:self-end lg:pl-16 lg:text-left xl:max-w-2xl xl:pl-24">
           <span className="eyebrow mb-2 animate-fade-in sm:mb-3">{t("hero.eyebrow")}</span>
 
           <h1 className="max-w-4xl animate-fade-in font-display text-3xl uppercase leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
@@ -138,9 +147,15 @@ export function Hero() {
           </ul>
         </div>
 
+        {/* Видео-приветствие тренера: на мобильном — между заголовком и
+            кнопкой, на lg+ — правая колонка сетки. */}
+        <div className="section-container relative my-6 flex justify-center sm:my-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:my-0 lg:max-w-none lg:justify-end lg:self-center lg:px-0">
+          <WelcomeVideo backgroundVideoRef={backgroundVideoRef} />
+        </div>
+
         {/* Нижний блок: кнопки + соц.доказательство (десктоп) — на мобильном
             прижат к низу секции, прямо над стрелкой. */}
-        <div className="section-container relative mb-24 flex flex-col items-center text-center sm:mb-28 lg:mx-0 lg:mb-0 lg:mt-6 lg:max-w-xl lg:items-start lg:pl-16 lg:text-left xl:max-w-2xl xl:pl-24">
+        <div className="section-container relative mb-24 flex flex-col items-center text-center sm:mb-28 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mb-0 lg:mt-6 lg:max-w-xl lg:items-start lg:self-start lg:pl-16 lg:text-left xl:max-w-2xl xl:pl-24">
           <div className="flex animate-fade-in flex-col gap-3 sm:flex-row">
             <a
               href={`${APP_URL}/register`}
@@ -221,6 +236,81 @@ export function Hero() {
         <ChevronDown size={30} strokeWidth={2.5} />
       </a>
     </section>
+  );
+}
+
+// Видео-приветствие тренера (2 мин, со звуком и вшитыми русскими субтитрами).
+// Файл сжат из исходника 4K → 1080p (~26 МБ) и лежит в public/video.
+// preload="none" — до нажатия грузится только постер (~100 КБ), так что
+// на скорость первого экрана видео не влияет. При замене файла с тем же
+// именем увеличить ?v= (см. комментарий у фонового видео выше).
+const WELCOME_VIDEO_URL = "/video/welcome.mp4?v=1";
+const WELCOME_POSTER_URL = "/video/welcome-poster.jpg?v=1";
+
+function WelcomeVideo({ backgroundVideoRef }: { backgroundVideoRef: RefObject<HTMLVideoElement | null> }) {
+  const { t } = useTranslation();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  // started — видео хоть раз запускали: дальше показываем родные контролы
+  // браузера (пауза, перемотка, громкость, полный экран) вместо своей кнопки.
+  const [started, setStarted] = useState(false);
+
+  function play() {
+    const video = videoRef.current;
+    if (!video) return;
+    setStarted(true);
+    video.play().catch(() => {
+      // Браузер не дал запустить (редко) — контролы уже видны, пусть нажмут сами.
+    });
+  }
+
+  // Фон замирает, пока идёт приветствие, и продолжает после паузы/конца.
+  function pauseBackground() {
+    backgroundVideoRef.current?.pause();
+  }
+  function resumeBackground() {
+    backgroundVideoRef.current?.play().catch(() => {});
+  }
+
+  return (
+    <div className="group relative aspect-video w-full max-w-md animate-fade-in overflow-hidden rounded-2xl bg-ink-900 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)] ring-1 ring-white/10 transition duration-300 hover:ring-volt-400/40 sm:max-w-lg lg:max-w-[680px]">
+      <video
+        ref={videoRef}
+        className="h-full w-full object-cover"
+        src={WELCOME_VIDEO_URL}
+        poster={WELCOME_POSTER_URL}
+        preload="none"
+        playsInline
+        controls={started}
+        onPlay={pauseBackground}
+        onPause={resumeBackground}
+        onEnded={() => {
+          resumeBackground();
+          setStarted(false);
+        }}
+      />
+
+      {!started && (
+        <button
+          type="button"
+          onClick={play}
+          aria-label={t("hero.welcome.play")}
+          className="absolute inset-0 flex items-end justify-start bg-gradient-to-t from-ink-950/60 via-transparent to-transparent p-3 text-left sm:p-4"
+        >
+          {/* Кнопка в нижнем левом углу, а не по центру — не закрывает лицо
+              и титр с именем на постере. Кликабельна вся карточка. */}
+          <span className="flex items-center gap-2.5 rounded-full bg-ink-950/75 py-1 pl-1 pr-3.5 backdrop-blur sm:gap-3 sm:py-1.5 sm:pl-1.5 sm:pr-4 transition duration-200 group-hover:bg-ink-950/90">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-volt-400 text-ink-950 shadow-[0_0_28px_rgba(168,224,0,0.5)] transition-transform duration-200 group-hover:scale-110 sm:h-12 sm:w-12">
+              <span className="absolute inset-0 animate-ping rounded-full bg-volt-400/40 [animation-duration:2.4s]" />
+              <Play size={18} className="relative ml-0.5 fill-current sm:size-6" />
+            </span>
+            <span className="flex items-baseline gap-2 leading-tight sm:flex-col sm:items-start sm:gap-0">
+              <span className="text-[13px] font-semibold text-neutral-100 sm:text-base">{t("hero.welcome.label")}</span>
+              <span className="text-xs text-neutral-400">2:00</span>
+            </span>
+          </span>
+        </button>
+      )}
+    </div>
   );
 }
 

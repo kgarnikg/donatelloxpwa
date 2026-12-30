@@ -25,7 +25,11 @@
       "freeWeek": "ਪਹਿਲਾ ਹਫ਼ਤਾ ਮੁਫ਼ਤ — ਕਾਰਡ ਦੀ ਲੋੜ ਨਹੀਂ"
     },
     "titleBefore": "ਤਰੱਕੀ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ",
-    "titleHighlight": "DonatelleX Power System"
+    "titleHighlight": "DonatelleX Power System",
+    "welcome": {
+      "play": "ਸਵਾਗਤ ਵੀਡੀਓ ਵੇਖੋ",
+      "label": "ਆਪਣੇ ਕੋਚ ਨੂੰ ਮਿਲੋ"
+    }
   },
   "modules": {
     "eyebrow": "ਸੁਵਿਧਾਵਾਂ",

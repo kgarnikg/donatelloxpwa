@@ -25,7 +25,11 @@
       "freeWeek": "الأسبوع الأول مجاني — دون بطاقة"
     },
     "titleBefore": "التقدم يبدأ مع",
-    "titleHighlight": "DonatelleX Power System"
+    "titleHighlight": "DonatelleX Power System",
+    "welcome": {
+      "play": "شاهد فيديو الترحيب",
+      "label": "تعرّف على مدربك"
+    }
   },
   "modules": {
     "eyebrow": "المزايا",

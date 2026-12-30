@@ -25,7 +25,11 @@
       "freeWeek": "Primera semana gratis — sin tarjeta"
     },
     "titleBefore": "El progreso empieza con",
-    "titleHighlight": "DonatelleX Power System"
+    "titleHighlight": "DonatelleX Power System",
+    "welcome": {
+      "play": "Ver el vídeo de bienvenida",
+      "label": "Conoce a tu entrenador"
+    }
   },
   "modules": {
     "eyebrow": "Funciones",

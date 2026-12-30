@@ -25,7 +25,11 @@
       "freeWeek": "Перший тиждень безкоштовно — без картки"
     },
     "titleBefore": "Прогрес починається з",
-    "titleHighlight": "DonatelleX Power System"
+    "titleHighlight": "DonatelleX Power System",
+    "welcome": {
+      "play": "Дивитися відео-привітання",
+      "label": "Знайомство з тренером"
+    }
   },
   "modules": {
     "eyebrow": "Можливості",

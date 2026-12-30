@@ -43,7 +43,11 @@ export default defineConfig({
         globIgnores: ["**/hero-video.mp4"],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith("/video/"),
+            // Видео-приветствие (welcome.*) — мимо service worker: браузер
+            // качает его частями (Range-запросы, перемотка), а CacheFirst без
+            // поддержки диапазонов может отдать Safari целый файл вместо
+            // куска — и ролик не запустится. Обычной HTTP-кеш хватает.
+            urlPattern: ({ url }) => url.pathname.startsWith("/video/") && !url.pathname.startsWith("/video/welcome"),
             handler: "CacheFirst",
             options: {
               cacheName: "donatellox-landing-video-cache",

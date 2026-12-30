@@ -25,7 +25,11 @@
       "freeWeek": "Առաջին շաբաթը անվճար է՝ առանց քարտի"
     },
     "titleBefore": "Առաջընթացը սկսվում է",
-    "titleHighlight": "DonatelleX Power System"
+    "titleHighlight": "DonatelleX Power System",
+    "welcome": {
+      "play": "Դիտել ողջույնի տեսանյութը",
+      "label": "Ծանոթացիր մարզչի հետ"
+    }
   },
   "modules": {
     "eyebrow": "Հնարավորություններ",
