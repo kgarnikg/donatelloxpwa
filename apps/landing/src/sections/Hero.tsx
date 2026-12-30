@@ -304,6 +304,38 @@ function WelcomeVideoModal({
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
+    // Телефон повернули горизонтально — пробуем развернуть ролик в настоящий
+    // полноэкранный режим (Android: requestFullscreen, iPhone: родной плеер
+    // через webkitEnterFullscreen). Браузер может не разрешить без нажатия —
+    // тогда остаётся вёрстка "на весь экран" (классы с landscape выше).
+    // Вернули вертикально — выходим из полноэкранного режима.
+    const coarse = window.matchMedia("(pointer: coarse)");
+    const landscape = window.matchMedia("(orientation: landscape)");
+    const onChange = () => {
+      const video = videoRef.current as
+        | (HTMLVideoElement & { webkitEnterFullscreen?: () => void; webkitDisplayingFullscreen?: boolean })
+        | null;
+      if (!video || !coarse.matches) return;
+      try {
+        if (landscape.matches) {
+          if (document.fullscreenElement || video.webkitDisplayingFullscreen) return;
+          if (video.requestFullscreen) {
+            video.requestFullscreen().catch(() => video.webkitEnterFullscreen?.());
+          } else {
+            video.webkitEnterFullscreen?.();
+          }
+        } else if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch {
+        // Не дали — не страшно, ролик и так на весь экран по вёрстке.
+      }
+    };
+    landscape.addEventListener("change", onChange);
+    return () => landscape.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
     // Запуск со звуком сразу после нажатия. Если браузер всё же не дал
     // (бывает на iOS) — видны контролы, достаточно нажать ▶ в плеере.
     videoRef.current?.play().catch(() => {});
@@ -335,7 +367,7 @@ function WelcomeVideoModal({
       role="dialog"
       aria-modal="true"
       aria-label={t("hero.welcome.label")}
-      className="fixed inset-0 z-[70] flex animate-fade-in items-center justify-center bg-black/90 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[70] flex animate-fade-in items-center justify-center bg-black/90 p-3 backdrop-blur-sm sm:p-6 [@media(orientation:landscape)_and_(max-height:520px)]:bg-black [@media(orientation:landscape)_and_(max-height:520px)]:p-0"
       onClick={onClose}
     >
       <button
@@ -348,15 +380,17 @@ function WelcomeVideoModal({
         <X size={22} />
       </button>
       {/* Ширина — по экрану, но не выше 85% высоты окна (16:9), чтобы ролик
-          целиком помещался и на ноутбуке, и на телефоне в любой ориентации. */}
+          целиком помещался на ноутбуке и на телефоне вертикально. Телефон,
+          повёрнутый горизонтально (низкое окно в ландшафте), — ролик на весь
+          экран без рамок и отступов; плюс пробуем настоящий полноэкранный
+          режим (см. эффект с ориентацией выше). */}
       <div
-        className="w-full overflow-hidden rounded-xl bg-black shadow-2xl ring-1 ring-white/10"
-        style={{ maxWidth: "min(1280px, calc(85dvh * 16 / 9))" }}
+        className="w-full max-w-[min(1280px,calc(85dvh*16/9))] overflow-hidden rounded-xl bg-black shadow-2xl ring-1 ring-white/10 [@media(orientation:landscape)_and_(max-height:520px)]:h-dvh [@media(orientation:landscape)_and_(max-height:520px)]:max-w-none [@media(orientation:landscape)_and_(max-height:520px)]:rounded-none [@media(orientation:landscape)_and_(max-height:520px)]:ring-0"
         onClick={(e) => e.stopPropagation()}
       >
         <video
           ref={videoRef}
-          className="aspect-video w-full bg-black"
+          className="aspect-video w-full bg-black [@media(orientation:landscape)_and_(max-height:520px)]:aspect-auto [@media(orientation:landscape)_and_(max-height:520px)]:h-full [@media(orientation:landscape)_and_(max-height:520px)]:object-contain"
           src={WELCOME_VIDEO_URL}
           poster={WELCOME_POSTER_URL}
           controls
