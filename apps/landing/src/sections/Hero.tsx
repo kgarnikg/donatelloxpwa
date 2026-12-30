@@ -111,7 +111,7 @@ export function Hero() {
           снизу), справа видео-приветствие на высоту обоих блоков. На мобильном
           сетка не действует ("contents"), и видео встаёт между заголовком и
           кнопкой обычным flex-ребёнком секции. */}
-      <div className="contents lg:grid lg:w-full lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] lg:items-center lg:gap-x-10 lg:pr-16 xl:gap-x-14 xl:pr-24">
+      <div className="contents lg:grid lg:w-full lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] lg:items-center lg:gap-x-10 lg:pr-16 xl:gap-x-12 min-[1360px]:grid-cols-2">
         {/* Верхний блок: эйброу + заголовок */}
         <div className="section-container relative mt-10 flex flex-col items-center text-center sm:mt-14 lg:col-start-1 lg:row-start-1 lg:mx-0 lg:mt-0 lg:max-w-xl lg:items-start lg:self-end lg:pl-16 lg:text-left xl:max-w-2xl xl:pl-24">
           <span className="eyebrow mb-2 animate-fade-in sm:mb-3">{t("hero.eyebrow")}</span>
@@ -272,7 +272,7 @@ function WelcomeVideo({ backgroundVideoRef }: { backgroundVideoRef: RefObject<HT
   }
 
   return (
-    <div className="group relative aspect-video w-full max-w-md animate-fade-in overflow-hidden rounded-2xl bg-ink-900 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)] ring-1 ring-white/10 transition duration-300 hover:ring-volt-400/40 sm:max-w-lg lg:max-w-[680px]">
+    <div className="group relative aspect-video w-full max-w-md animate-fade-in overflow-hidden rounded-2xl bg-ink-900 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)] ring-1 ring-white/10 transition duration-300 hover:ring-volt-400/40 sm:max-w-lg lg:max-w-[680px] xl:max-w-[820px]">
       <video
         ref={videoRef}
         className="h-full w-full object-cover"
